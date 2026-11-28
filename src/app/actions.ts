@@ -26,7 +26,10 @@ async function log(s: Session, entity: string, entityId: string | null, action: 
 }
 
 // ---------------- auth ----------------
+const ensureDb = () => { if (!process.env.DATABASE_URL) redirect("/login?setup=1"); };
+
 export async function loginAction(_: Result, fd: FormData): Promise<Result> {
+  ensureDb();
   const email = (str(fd.get("email")) || "").toLowerCase();
   const user = await one<{ id: string; org_id: string; name: string; password_hash: string; role: Role }>(
     `select id, org_id, name, password_hash, role from users where email = $1`, [email]);
@@ -36,6 +39,7 @@ export async function loginAction(_: Result, fd: FormData): Promise<Result> {
 }
 
 export async function demoLoginAction(fd: FormData) {
+  ensureDb();
   const role = String(fd.get("role") || "admin");
   const email = `${ROLES.includes(role as Role) ? role : "admin"}@muqarin.app`;
   const user = await one<{ id: string; org_id: string; name: string; password_hash: string; role: Role }>(
@@ -46,6 +50,7 @@ export async function demoLoginAction(fd: FormData) {
 }
 
 export async function signupAction(_: Result, fd: FormData): Promise<Result> {
+  ensureDb();
   const data = z.object({
     name: z.string().min(2), business: z.string().min(2), email: z.string().email(), password: z.string().min(8),
   }).safeParse({ name: str(fd.get("name")), business: str(fd.get("business")), email: (str(fd.get("email")) || "").toLowerCase(), password: fd.get("password") });

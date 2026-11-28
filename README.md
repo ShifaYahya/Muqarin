@@ -61,7 +61,7 @@ Get a free database at [neon.com](https://neon.com) (or instantly with `npx neon
 | Name | Required | Notes |
 |---|---|---|
 | `DATABASE_URL` | ✅ | Neon Postgres connection string (pooled `-pooler` host recommended). |
-| `AUTH_SECRET` | ✅ | 32+ random bytes, signs session cookies. |
+| `AUTH_SECRET` | recommended | 32+ random bytes, signs session cookies. If unset, a key is derived from `DATABASE_URL`. |
 | `OPENROUTER_API_KEY` | – | Use an OpenRouter model (default `meta-llama/llama-3.3-70b-instruct:free`, override with `OPENROUTER_MODEL`). |
 | `GROQ_API_KEY` | – | Use Groq (`GROQ_MODEL`, default `llama-3.3-70b-versatile`). |
 | `DISABLE_FREE_AI` | – | Set to `1` to skip the keyless Pollinations model and use only keyed providers / rules. |
@@ -71,7 +71,7 @@ To move to a paid model later, add `OPENROUTER_API_KEY` and set `OPENROUTER_MODE
 ## Deploy to Vercel
 
 1. Import the GitHub repo in Vercel (framework: Next.js, no build settings needed).
-2. Add `DATABASE_URL` and `AUTH_SECRET` under **Settings → Environment Variables**.
+2. Add `DATABASE_URL` (and optionally `AUTH_SECRET`) under **Settings → Environment Variables**, then redeploy.
 3. Run `npm run db:migrate && npm run db:seed` once from your machine against the same `DATABASE_URL`.
 4. Every push to `main` redeploys automatically.
 
